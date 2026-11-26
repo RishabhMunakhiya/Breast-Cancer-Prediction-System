@@ -36,7 +36,9 @@
                         <span class="fw-bold text-dark">{{ result.confidence }}%</span>
                     </div>
                     <div class="simple-progress">
-                        <div class="progress-bar {% if result.raw_class == 0 %}bg-danger{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ result.confidence }}%;"></div>
+                        <div class="progress-bar {% if result.raw_class == 0 %}progress-bar-malignant{% else %}progress-bar-benign{% endif %}" role="progressbar" style="width: {{ result.confidence }}%; min-width: 2.5rem;">
+                            {{ result.confidence }}%
+                        </div>
                     </div>
                     
                     <div class="row g-2 mt-2 text-center">
