@@ -42,8 +42,8 @@
     </div>
     {% endif %}
 
-    <!-- Prediction Form -->
-    <form action="{{ url_for('predict') }}" method="POST" id="predictForm">
+    <!-- Prediction Form with novalidate to prevent native step mismatch blocking -->
+    <form action="{{ url_for('predict') }}" method="POST" id="predictForm" novalidate>
         
         <!-- SECTION 1: MEAN FEATURES -->
         <div class="card-clean mb-4">
@@ -70,7 +70,7 @@
                             class="form-control field-input" 
                             id="{{ feat.id }}" 
                             name="{{ feat.id }}" 
-                            step="{{ feat.step }}" 
+                            step="any" 
                             min="0" 
                             value="{{ form_data.get(feat.id, '') if form_data else '' }}" 
                             placeholder="e.g. {{ feat.min }}"
@@ -108,7 +108,7 @@
                             class="form-control field-input" 
                             id="{{ feat.id }}" 
                             name="{{ feat.id }}" 
-                            step="{{ feat.step }}" 
+                            step="any" 
                             min="0" 
                             value="{{ form_data.get(feat.id, '') if form_data else '' }}" 
                             placeholder="e.g. {{ feat.min }}"
@@ -146,7 +146,7 @@
                             class="form-control field-input" 
                             id="{{ feat.id }}" 
                             name="{{ feat.id }}" 
-                            step="{{ feat.step }}" 
+                            step="any" 
                             min="0" 
                             value="{{ form_data.get(feat.id, '') if form_data else '' }}" 
                             placeholder="e.g. {{ feat.min }}"

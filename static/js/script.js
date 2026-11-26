@@ -1,10 +1,9 @@
 /**
- * Breast Cancer Prediction System
- * Interactive Client-Side Logic & Sample Loaders
+ * Breast Cancer Prediction System - Client-Side Logic & Button Handlers
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-    // Enable Bootstrap tooltips if bootstrap is loaded
+    // Enable Bootstrap tooltips if loaded
     if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
         const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
         tooltipTriggerList.map(function (tooltipTriggerEl) {
@@ -12,71 +11,89 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Quick Fill Preset Data Buttons
+    // Buttons
     const btnFillBenign = document.getElementById('btnFillBenign');
     const btnFillMalignant = document.getElementById('btnFillMalignant');
     const btnClearForm = document.getElementById('btnClearForm');
     const predictForm = document.getElementById('predictForm');
     const submitBtn = document.getElementById('submitBtn');
 
+    // 1. Load Benign Sample Button
     if (btnFillBenign) {
-        btnFillBenign.addEventListener('click', function () {
+        btnFillBenign.addEventListener('click', function (e) {
+            e.preventDefault();
             loadSampleData('benign', this);
         });
     }
 
+    // 2. Load Malignant Sample Button
     if (btnFillMalignant) {
-        btnFillMalignant.addEventListener('click', function () {
+        btnFillMalignant.addEventListener('click', function (e) {
+            e.preventDefault();
             loadSampleData('malignant', this);
         });
     }
 
+    // 3. Clear Form Button
     if (btnClearForm) {
-        btnClearForm.addEventListener('click', function () {
+        btnClearForm.addEventListener('click', function (e) {
+            e.preventDefault();
             if (predictForm) {
-                predictForm.reset();
-                showToast('Form cleared successfully', 'info');
+                const inputs = predictForm.querySelectorAll('input[type="number"]');
+                inputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('is-invalid', 'is-valid');
+                });
+                showToast('Form cleared successfully.', 'info');
             }
         });
     }
 
-    // Loading Preset Data from API
+    // Fetch and populate sample dataset
     async function loadSampleData(sampleType, triggerBtn) {
-        const originalText = triggerBtn.innerHTML;
-        triggerBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Loading...`;
+        const originalHtml = triggerBtn.innerHTML;
+        triggerBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Loading...`;
         triggerBtn.disabled = true;
 
         try {
             const response = await fetch(`/api/samples?type=${sampleType}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error ${response.status}`);
+            }
             const data = await response.json();
 
             if (data.status === 'success' && data.features) {
+                let count = 0;
                 Object.keys(data.features).forEach(fieldId => {
                     const input = document.getElementById(fieldId);
                     if (input) {
                         input.value = data.features[fieldId];
                         input.classList.remove('is-invalid');
                         input.classList.add('is-valid');
+                        // Trigger change/input events for consistency
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                        count++;
                     }
                 });
 
                 showToast(
-                    `Loaded verified ${sampleType.toUpperCase()} reference case into all 30 fields!`,
+                    `Loaded verified ${sampleType.toUpperCase()} sample (${count} fields). Click 'Predict Result' to analyze!`,
                     sampleType === 'malignant' ? 'warning' : 'success'
                 );
             } else {
-                showToast('Failed to fetch reference case.', 'danger');
+                showToast('Failed to load sample dataset.', 'danger');
             }
         } catch (error) {
-            console.error('Preset loading error:', error);
-            showToast('Network error while fetching sample data.', 'danger');
+            console.error('Error loading sample data:', error);
+            showToast('Unable to connect to server for sample data.', 'danger');
         } finally {
-            triggerBtn.innerHTML = originalText;
+            triggerBtn.innerHTML = originalHtml;
             triggerBtn.disabled = false;
         }
     }
 
-    // Form Submission Handler & Validation
+    // 4. Form Submit Handler & Validation
     if (predictForm) {
         predictForm.addEventListener('submit', function (e) {
             const inputs = predictForm.querySelectorAll('input[type="number"]');
@@ -84,8 +101,10 @@ document.addEventListener('DOMContentLoaded', function () {
             let firstInvalid = null;
 
             inputs.forEach(input => {
-                const val = parseFloat(input.value);
-                if (input.value.trim() === '' || isNaN(val)) {
+                const valStr = input.value.trim();
+                const val = parseFloat(valStr);
+
+                if (valStr === '' || isNaN(val)) {
                     input.classList.add('is-invalid');
                     hasError = true;
                     if (!firstInvalid) firstInvalid = input;
@@ -100,26 +119,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (hasError) {
                 e.preventDefault();
-                showToast('Please provide valid positive numbers for all 30 biomarker fields.', 'danger');
+                showToast('Please provide valid numbers for all 30 fields.', 'danger');
                 if (firstInvalid) {
                     firstInvalid.focus();
                     firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
-                return;
+                return false;
             }
 
-            // Valid submission - show spinner
+            // Valid submission: update button UI without cancelling the submit event
             if (submitBtn) {
-                submitBtn.disabled = true;
                 submitBtn.innerHTML = `
                     <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                    Running Logistic Regression Model...
+                    Analyzing Measurements...
                 `;
+                // Allow the form to submit naturally before disabling
+                setTimeout(() => {
+                    submitBtn.disabled = true;
+                }, 100);
             }
+            return true;
         });
     }
 
-    // Print Report Button
+    // 5. Print Report Button
     const btnPrintReport = document.getElementById('btnPrintReport');
     if (btnPrintReport) {
         btnPrintReport.addEventListener('click', function () {
@@ -128,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-// Toast Notification Helper
+// Toast Notification Helper (Clean Theme)
 function showToast(message, type = 'info') {
     let container = document.getElementById('toastContainer');
     if (!container) {
@@ -142,23 +165,23 @@ function showToast(message, type = 'info') {
     }
 
     const toast = document.createElement('div');
-    toast.className = `alert alert-${type} shadow-lg`;
+    toast.className = `alert alert-${type} shadow-sm`;
     toast.style.minWidth = '280px';
-    toast.style.borderRadius = '12px';
-    toast.style.border = '1px solid rgba(0, 240, 255, 0.3)';
-    toast.style.backdropFilter = 'blur(10px)';
-    toast.style.animation = 'fadeIn 0.3s ease';
+    toast.style.maxWidth = '420px';
+    toast.style.borderRadius = '10px';
+    toast.style.border = '1px solid rgba(0,0,0,0.1)';
+    toast.style.animation = 'fadeIn 0.2s ease';
     toast.innerHTML = `
         <div class="d-flex align-items-center justify-content-between">
-            <div>${message}</div>
-            <button type="button" class="btn-close btn-close-white ms-3" onclick="this.parentElement.parentElement.remove()"></button>
+            <div class="small fw-medium">${message}</div>
+            <button type="button" class="btn-close ms-2" onclick="this.parentElement.parentElement.remove()" style="font-size: 0.75rem;"></button>
         </div>
     `;
 
     container.appendChild(toast);
     setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.4s ease';
-        setTimeout(() => toast.remove(), 400);
-    }, 4500);
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
 }
