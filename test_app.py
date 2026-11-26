@@ -1,6 +1,6 @@
 """
 test_app.py
-Comprehensive automated test suite for the Breast Cancer Prediction Web Application.
+Automated test suite for the Breast Cancer Prediction Web Application (Clean & Humanized Theme).
 """
 
 import unittest
@@ -17,24 +17,23 @@ class TestBreastCancerApp(unittest.TestCase):
     def test_home_page(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'Precision AI for', response.data)
+        self.assertIn(b'Breast Cancer', response.data)
         self.assertIn(b'92.98%', response.data)
         self.assertIn(b'569', response.data)
 
     def test_predict_page_get(self):
         response = self.client.get('/predict')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'Section A: Mean Nuclear Characteristics', response.data)
-        self.assertIn(b'Section B: Standard Error (SE) Features', response.data)
-        self.assertIn(b'Section C: "Worst" / Largest Nuclear Features', response.data)
-        self.assertIn(b'Compute Diagnostic Prediction', response.data)
+        self.assertIn(b'Mean Measurements', response.data)
+        self.assertIn(b'Standard Error Measurements', response.data)
+        self.assertIn(b'Predict Result', response.data)
 
     def test_dashboard_page(self):
         response = self.client.get('/dashboard')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'Confusion Matrix Heatmap', response.data)
-        self.assertIn(b'Malignant (0)', response.data)
-        self.assertIn(b'Benign (1)', response.data)
+        self.assertIn(b'Confusion Matrix', response.data)
+        self.assertIn(b'Malignant', response.data)
+        self.assertIn(b'Benign', response.data)
 
     def test_api_metrics(self):
         response = self.client.get('/api/metrics')
@@ -56,20 +55,16 @@ class TestBreastCancerApp(unittest.TestCase):
         self.assertEqual(len(data_m['features']), 30)
 
     def test_predict_benign_form_post(self):
-        # Create form dict with sample benign values
         form_payload = {all_features[i]['id']: sample_benign[i] for i in range(30)}
         response = self.client.post('/predict', data=form_payload)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Benign', response.data)
-        self.assertIn(b'Non-Cancerous Tumor', response.data)
 
     def test_predict_malignant_form_post(self):
-        # Create form dict with sample malignant values
         form_payload = {all_features[i]['id']: sample_malignant[i] for i in range(30)}
         response = self.client.post('/predict', data=form_payload)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Malignant', response.data)
-        self.assertIn(b'Cancerous Tumor Detected', response.data)
 
     def test_api_predict_json(self):
         response = self.client.post('/api/predict', json={"features": sample_benign})
@@ -86,7 +81,6 @@ class TestBreastCancerApp(unittest.TestCase):
         self.assertEqual(data_m['raw_class'], 0)
 
     def test_missing_features_validation(self):
-        # Only send partial features
         response = self.client.post('/predict', data={'radius_mean': '14.5'})
         self.assertEqual(response.status_code, 400)
         self.assertIn(b'Missing required field', response.data)

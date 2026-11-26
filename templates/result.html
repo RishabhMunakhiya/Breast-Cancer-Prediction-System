@@ -1,110 +1,113 @@
 {% extends "base.html" %}
 
-{% block title %}Diagnostic Result - {{ result.label }}{% endblock %}
+{% block title %}Prediction Result - {{ result.label }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-9">
+        <div class="col-lg-8">
             
             <!-- Result Main Card -->
-            <div class="glass-card result-header-card mb-4 border border-{{ result.prediction_class }} border-opacity-50">
-                <span class="hero-badge mb-3">
-                    <i class="bi bi-cpu-fill"></i> Model Inference Complete • Logistic Regression
+            <div class="result-box mb-4">
+                <span class="badge-pill-soft mb-3">
+                    <i class="bi bi-check-circle"></i> Prediction Complete
                 </span>
                 
-                <h6 class="text-uppercase text-muted fw-bold letter-spacing-1 mb-2">Classified Diagnosis</h6>
-                <div>
-                    <span class="result-badge badge-{{ result.prediction_class }}">
-                        <i class="bi {% if result.raw_class == 0 %}bi-exclamation-triangle-fill{% else %}bi-check-circle-fill{% endif %} me-2"></i>
-                        {{ result.label }}
+                <div class="mb-2">
+                    {% if result.raw_class == 0 %}
+                    <span class="result-badge-simple result-badge-malignant">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        Malignant (Cancerous)
                     </span>
+                    {% else %}
+                    <span class="result-badge-simple result-badge-benign">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Benign (Non-Cancerous)
+                    </span>
+                    {% endif %}
                 </div>
                 
-                <h4 class="text-white fw-bold mb-3">{{ result.status_desc }}</h4>
+                <h4 class="fw-bold text-dark mb-3">{{ result.status_desc }}</h4>
 
-                <!-- Confidence Gauge Meter -->
-                <div class="col-md-8 mx-auto">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="small text-muted fw-bold">Classification Confidence</span>
-                        <span class="small font-monospace fw-bold text-white fs-6">{{ result.confidence }}%</span>
+                <!-- Confidence Bar -->
+                <div class="col-md-8 mx-auto mb-4">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Confidence Level</span>
+                        <span class="fw-bold text-dark">{{ result.confidence }}%</span>
                     </div>
-                    <div class="confidence-bar-wrapper">
-                        <div class="confidence-bar-fill bg-{{ result.prediction_class }}" style="width: {{ result.confidence }}%;">
-                            {{ result.confidence }}%
-                        </div>
+                    <div class="simple-progress">
+                        <div class="progress-bar {% if result.raw_class == 0 %}bg-danger{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ result.confidence }}%;"></div>
                     </div>
-
-                    <!-- Dual Class Probabilities -->
-                    <div class="row g-2 mt-3 pt-2 border-top border-secondary border-opacity-25 text-center">
+                    
+                    <div class="row g-2 mt-2 text-center">
                         <div class="col-6">
-                            <div class="p-2 rounded" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2);">
-                                <span class="d-block small text-muted">P(Malignant / Class 0)</span>
-                                <span class="font-monospace fw-bold text-danger fs-5">{{ result.prob_malignant }}%</span>
+                            <div class="p-2 rounded bg-light border">
+                                <span class="d-block small text-muted">Malignant Probability</span>
+                                <span class="fw-bold text-danger">{{ result.prob_malignant }}%</span>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="p-2 rounded" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
-                                <span class="d-block small text-muted">P(Benign / Class 1)</span>
-                                <span class="font-monospace fw-bold text-success fs-5">{{ result.prob_benign }}%</span>
+                            <div class="p-2 rounded bg-light border">
+                                <span class="d-block small text-muted">Benign Probability</span>
+                                <span class="fw-bold text-success">{{ result.prob_benign }}%</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Clinical Synthesis -->
-                <div class="p-4 rounded-3 text-start mt-4 mx-md-4" style="background: rgba(22, 34, 68, 0.6); border: 1px solid rgba(255,255,255,0.08);">
-                    <h6 class="text-white fw-bold mb-2">
-                        <i class="bi bi-file-medical text-cyan me-2"></i> Pathological Synopsis & Decision Explanation
+                <!-- Humanized Explanation -->
+                <div class="text-start p-3 rounded mb-4" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
+                    <h6 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-chat-left-text text-primary me-2"></i> Explanation:
                     </h6>
-                    <p class="text-muted small mb-0 leading-relaxed">
+                    <p class="text-secondary small mb-0">
                         {{ result.clinical_summary }}
                     </p>
                 </div>
 
                 <!-- Navigation and Action Buttons -->
-                <div class="d-flex flex-wrap justify-content-center gap-3 mt-4 pt-2">
-                    <a href="{{ url_for('predict') }}" class="btn-cyan">
-                        <i class="bi bi-arrow-left me-1"></i> Perform Another Prediction
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{{ url_for('predict') }}" class="btn-primary-clean">
+                        <i class="bi bi-arrow-left"></i> Make Another Prediction
                     </a>
-                    <a href="{{ url_for('dashboard') }}" class="btn-outline-custom">
-                        <i class="bi bi-graph-up me-1"></i> View Validation Metrics
+                    <a href="{{ url_for('dashboard') }}" class="btn-secondary-clean">
+                        <i class="bi bi-graph-up"></i> View Model Accuracy
                     </a>
-                    <button type="button" class="btn btn-outline-secondary text-light" id="btnPrintReport">
-                        <i class="bi bi-printer me-1"></i> Print / Save Report
+                    <button type="button" class="btn btn-outline-secondary" id="btnPrintReport">
+                        <i class="bi bi-printer me-1"></i> Print
                     </button>
                 </div>
             </div>
 
-            <!-- Detailed 30-Biomarker Inspection Accordion -->
-            <div class="glass-card">
+            <!-- Detailed 30-Biomarker Review Table -->
+            <div class="card-clean">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="text-white fw-bold mb-0">
-                        <i class="bi bi-table text-cyan me-2"></i> Evaluated Input Biomarkers (All 30 Features)
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-list-check text-primary me-2"></i> Submitted Measurements
                     </h5>
-                    <span class="badge bg-dark border border-secondary text-muted font-monospace">30 Dimensions</span>
+                    <span class="badge bg-light text-secondary border">30 Values</span>
                 </div>
                 <p class="text-muted small mb-3">
-                    Exact numerical parameters submitted to the Logistic Regression decision hyperplane:
+                    Here are all the numerical measurements that were sent to the model for this prediction:
                 </p>
 
                 <div class="table-responsive">
-                    <table class="table table-custom align-middle mb-0">
+                    <table class="table table-simple align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>Biomarker Name</th>
+                                <th>Measurement</th>
                                 <th>Unit</th>
-                                <th class="text-end">Submitted Value</th>
+                                <th class="text-end">Value</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for item in result.feature_breakdown %}
                             <tr>
-                                <td class="text-muted font-monospace small">{{ loop.index }}</td>
-                                <td class="text-white fw-medium">{{ item.name }}</td>
-                                <td class="text-cyan font-monospace small">{{ item.unit if item.unit else '—' }}</td>
-                                <td class="text-end font-monospace text-warning fw-bold">{{ item.value }}</td>
+                                <td class="text-muted small">{{ loop.index }}</td>
+                                <td class="fw-medium text-dark">{{ item.name }}</td>
+                                <td class="text-muted small">{{ item.unit if item.unit else '—' }}</td>
+                                <td class="text-end fw-semibold text-primary">{{ item.value }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>

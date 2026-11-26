@@ -3,56 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Breast Cancer AI Prediction System{% endblock %} | Clinical Oncology AI</title>
-    <!-- Google Fonts -->
+    <title>{% block title %}Breast Cancer Prediction Assistant{% endblock %} | Health AI</title>
+    <!-- Google Font: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Custom Theme CSS -->
+    <!-- Custom Clean Theme CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_head %}{% endblock %}
 </head>
 <body>
 
-    <!-- Top Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-custom">
+    <!-- Simple, Clean Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-clean">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('index') }}">
                 <div class="brand-icon">
-                    <i class="bi bi-shield-plus"></i>
+                    <i class="bi bi-heart-pulse-fill"></i>
                 </div>
-                <div>
-                    <span class="brand-text">ONCO<span style="color:var(--primary-cyan)">PREDICT</span>.AI</span>
-                    <span class="brand-badge ms-2">v2.4 Clinical ML</span>
-                </div>
+                <span>Breast Cancer <span style="color:var(--primary-color)">Assistant</span></span>
             </a>
-            <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
-                <i class="bi bi-list fs-2 text-cyan"></i>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-2 text-primary"></i>
             </button>
             <div class="collapse navbar-collapse" id="navContent">
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
-                            <i class="bi bi-house-door me-1"></i> Overview
+                            Home
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'predict' %}active{% endif %}" href="{{ url_for('predict') }}">
-                            <i class="bi bi-activity me-1"></i> Clinical Predictor
+                            Make a Prediction
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
-                            <i class="bi bi-graph-up-arrow me-1"></i> Performance Dashboard
+                            Model Results
                         </a>
                     </li>
-                    <li class="nav-item ms-lg-3">
-                        <a class="btn-cyan text-nowrap" href="{{ url_for('predict') }}">
-                            <i class="bi bi-cpu me-1"></i> Run Prediction
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn-primary-clean btn-sm py-2 px-3 text-nowrap" href="{{ url_for('predict') }}">
+                            <i class="bi bi-play-circle me-1"></i> Predict Now
                         </a>
                     </li>
                 </ul>
@@ -65,26 +62,22 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Professional Medical AI Footer -->
-    <footer class="footer">
+    <!-- Simple & Thoughtful Medical Footer -->
+    <footer class="footer-clean">
         <div class="container">
-            <div class="row g-4 align-items-center">
+            <div class="row g-3 align-items-center">
                 <div class="col-md-6 text-center text-md-start">
-                    <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
-                        <span class="brand-text fw-bold">ONCOPREDICT.AI</span>
-                        <span class="badge bg-dark border border-secondary text-cyan">Logistic Regression Pipeline</span>
+                    <div class="fw-semibold text-dark mb-1">
+                        <i class="bi bi-shield-check text-primary me-1"></i> Breast Cancer Prediction Assistant
                     </div>
                     <p class="small text-muted mb-0">
-                        Wisconsin Diagnostic Breast Cancer (WDBC) Machine Learning Platform. Trained with Scikit-learn balanced class weighting on 569 patient biopsy samples.
+                        Built with Logistic Regression and trained on the Wisconsin Breast Cancer dataset to help explore tumor characteristics.
                     </p>
                 </div>
                 <div class="col-md-6 text-center text-md-end">
-                    <p class="small text-muted mb-1">
-                        <strong>Clinical Disclaimer:</strong> Intended for clinical research and educational decision support. Not an autonomous substitute for definitive histopathological tissue biopsy.
+                    <p class="small text-muted mb-0">
+                        <strong>Educational & Decision Support:</strong> This tool is intended to assist learning and research. Always consult a qualified medical professional for diagnosis.
                     </p>
-                    <div class="small text-secondary">
-                        Built with Python, Scikit-learn, Flask, and Render.
-                    </div>
                 </div>
             </div>
         </div>

@@ -1,45 +1,40 @@
 {% extends "base.html" %}
 
-{% block title %}Clinical Diagnostic Form{% endblock %}
+{% block title %}Prediction Form - Breast Cancer Prediction Assistant{% endblock %}
 
 {% block content %}
 <div class="container py-5">
+    
     <!-- Header -->
-    <div class="row justify-content-between align-items-end mb-4">
-        <div class="col-lg-8">
-            <div class="hero-badge mb-2">
-                <i class="bi bi-cpu-fill"></i>
-                <span>30-Biomarker Quantitative Input Matrix</span>
-            </div>
-            <h1 class="display-6 fw-bold text-white mb-2">Breast Tumor Biomarker Analysis</h1>
+    <div class="row align-items-center justify-content-between mb-4">
+        <div class="col-lg-7">
+            <h1 class="h2 fw-bold text-dark mb-1">Tumor Measurement Form</h1>
             <p class="text-muted mb-0">
-                Enter the fine needle aspirate (FNA) numerical measurements in the exact clinical sequence below. 
-                Values are evaluated directly by the trained balanced Logistic Regression engine.
+                Please enter the 30 numerical values measured from the biopsy. You can also load real test examples using the buttons on the right.
             </p>
         </div>
-        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-            <!-- Preset Quick-Fill Controls -->
+        <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
             <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
-                <button type="button" id="btnFillBenign" class="preset-btn preset-btn-benign" title="Populate with verified Benign specimen values from test dataset">
-                    <i class="bi bi-file-earmark-check me-1"></i> Sample: Benign
+                <button type="button" id="btnFillBenign" class="preset-pill preset-pill-benign">
+                    <i class="bi bi-check-circle me-1"></i> Load Benign Sample
                 </button>
-                <button type="button" id="btnFillMalignant" class="preset-btn preset-btn-malignant" title="Populate with verified Malignant specimen values from test dataset">
-                    <i class="bi bi-exclamation-triangle me-1"></i> Sample: Malignant
+                <button type="button" id="btnFillMalignant" class="preset-pill preset-pill-malignant">
+                    <i class="bi bi-exclamation-triangle me-1"></i> Load Malignant Sample
                 </button>
-                <button type="button" id="btnClearForm" class="btn btn-sm btn-outline-secondary text-muted" title="Clear all input fields">
-                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                <button type="button" id="btnClearForm" class="btn btn-sm btn-outline-secondary">
+                    Clear
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Error Alert if any -->
+    <!-- Error Alert if validation fails -->
     {% if errors %}
-    <div class="alert alert-danger shadow border border-danger border-opacity-50 mb-4" role="alert" style="background: rgba(239,68,68,0.15); border-radius: 12px;">
-        <h5 class="alert-heading text-danger fw-bold mb-2">
-            <i class="bi bi-exclamation-octagon-fill me-2"></i> Input Validation Errors
-        </h5>
-        <ul class="mb-0 text-white small">
+    <div class="alert alert-danger shadow-sm mb-4 border-0" role="alert" style="border-radius: 12px;">
+        <div class="fw-bold mb-1">
+            <i class="bi bi-exclamation-circle-fill me-1"></i> Please check the following fields:
+        </div>
+        <ul class="mb-0 small ps-3">
             {% for err in errors %}
             <li>{{ err }}</li>
             {% endfor %}
@@ -48,70 +43,69 @@
     {% endif %}
 
     <!-- Prediction Form -->
-    <form action="{{ url_for('predict') }}" method="POST" id="predictForm" novalidate>
+    <form action="{{ url_for('predict') }}" method="POST" id="predictForm">
         
-        <!-- SECTION A: MEAN FEATURES (1 - 10) -->
-        <div class="glass-card mb-4">
-            <div class="form-section-header">
-                <div class="section-indicator">A</div>
+        <!-- SECTION 1: MEAN FEATURES -->
+        <div class="card-clean mb-4">
+            <div class="form-section-title">
+                <div class="step-circle">1</div>
                 <div>
-                    <h4 class="text-white fw-bold mb-0">Section A: Mean Nuclear Characteristics</h4>
-                    <span class="text-muted small">Features 1 to 10 • Average baseline dimensions of cell nuclei</span>
+                    <h5 class="fw-bold mb-0 text-dark">Mean Measurements (Features 1 - 10)</h5>
+                    <span class="text-muted small">Average size and shape metrics calculated across the cell nuclei</span>
                 </div>
             </div>
 
             <div class="row g-3">
                 {% for feat in mean_features %}
                 <div class="col-md-6 col-lg-4 col-xl-2-4">
-                    <div class="feature-input-group">
-                        <label for="{{ feat.id }}" class="feature-label">
+                    <div class="form-group-clean">
+                        <label for="{{ feat.id }}" class="field-label">
                             <span>{{ feat.name }}</span>
                             {% if feat.unit %}
-                            <span class="feature-unit">[{{ feat.unit }}]</span>
+                            <span class="field-unit">({{ feat.unit }})</span>
                             {% endif %}
                         </label>
                         <input 
                             type="number" 
-                            class="form-control feature-input" 
+                            class="form-control field-input" 
                             id="{{ feat.id }}" 
                             name="{{ feat.id }}" 
                             step="{{ feat.step }}" 
-                            min="{{ feat.min }}" 
-                            max="{{ feat.max }}" 
+                            min="0" 
                             value="{{ form_data.get(feat.id, '') if form_data else '' }}" 
                             placeholder="e.g. {{ feat.min }}"
                             required
                         >
-                        <div class="feature-desc text-truncate" title="{{ feat.desc }}">{{ feat.desc }}</div>
+                        <div class="field-hint text-truncate" title="{{ feat.desc }}">{{ feat.desc }}</div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
         </div>
 
-        <!-- SECTION B: STANDARD ERROR FEATURES (11 - 20) -->
-        <div class="glass-card mb-4">
-            <div class="form-section-header">
-                <div class="section-indicator">B</div>
+        <!-- SECTION 2: STANDARD ERROR FEATURES -->
+        <div class="card-clean mb-4">
+            <div class="form-section-title">
+                <div class="step-circle">2</div>
                 <div>
-                    <h4 class="text-white fw-bold mb-0">Section B: Standard Error (SE) Features</h4>
-                    <span class="text-muted small">Features 11 to 20 • Variability and dispersion across nuclei</span>
+                    <h5 class="fw-bold mb-0 text-dark">Standard Error Measurements (Features 11 - 20)</h5>
+                    <span class="text-muted small">Measures how much variation exists from cell to cell in the sample</span>
                 </div>
             </div>
 
             <div class="row g-3">
                 {% for feat in se_features %}
                 <div class="col-md-6 col-lg-4 col-xl-2-4">
-                    <div class="feature-input-group">
-                        <label for="{{ feat.id }}" class="feature-label">
+                    <div class="form-group-clean">
+                        <label for="{{ feat.id }}" class="field-label">
                             <span>{{ feat.name }}</span>
                             {% if feat.unit %}
-                            <span class="feature-unit">[{{ feat.unit }}]</span>
+                            <span class="field-unit">({{ feat.unit }})</span>
                             {% endif %}
                         </label>
                         <input 
                             type="number" 
-                            class="form-control feature-input" 
+                            class="form-control field-input" 
                             id="{{ feat.id }}" 
                             name="{{ feat.id }}" 
                             step="{{ feat.step }}" 
@@ -120,36 +114,36 @@
                             placeholder="e.g. {{ feat.min }}"
                             required
                         >
-                        <div class="feature-desc text-truncate" title="{{ feat.desc }}">{{ feat.desc }}</div>
+                        <div class="field-hint text-truncate" title="{{ feat.desc }}">{{ feat.desc }}</div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
         </div>
 
-        <!-- SECTION C: WORST / EXTREME FEATURES (21 - 30) -->
-        <div class="glass-card mb-4">
-            <div class="form-section-header">
-                <div class="section-indicator">C</div>
+        <!-- SECTION 3: WORST FEATURES -->
+        <div class="card-clean mb-4">
+            <div class="form-section-title">
+                <div class="step-circle">3</div>
                 <div>
-                    <h4 class="text-white fw-bold mb-0">Section C: "Worst" / Largest Nuclear Features</h4>
-                    <span class="text-muted small">Features 21 to 30 • Mean of the 3 largest atypical measurements</span>
+                    <h5 class="fw-bold mb-0 text-dark">"Worst" / Largest Measurements (Features 21 - 30)</h5>
+                    <span class="text-muted small">Average of the largest 3 values found in the biopsy sample</span>
                 </div>
             </div>
 
             <div class="row g-3">
                 {% for feat in worst_features %}
                 <div class="col-md-6 col-lg-4 col-xl-2-4">
-                    <div class="feature-input-group">
-                        <label for="{{ feat.id }}" class="feature-label">
+                    <div class="form-group-clean">
+                        <label for="{{ feat.id }}" class="field-label">
                             <span>{{ feat.name }}</span>
                             {% if feat.unit %}
-                            <span class="feature-unit">[{{ feat.unit }}]</span>
+                            <span class="field-unit">({{ feat.unit }})</span>
                             {% endif %}
                         </label>
                         <input 
                             type="number" 
-                            class="form-control feature-input" 
+                            class="form-control field-input" 
                             id="{{ feat.id }}" 
                             name="{{ feat.id }}" 
                             step="{{ feat.step }}" 
@@ -158,24 +152,23 @@
                             placeholder="e.g. {{ feat.min }}"
                             required
                         >
-                        <div class="feature-desc text-truncate" title="{{ feat.desc }}">{{ feat.desc }}</div>
+                        <div class="field-hint text-truncate" title="{{ feat.desc }}">{{ feat.desc }}</div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
         </div>
 
-        <!-- Submission Button & Controls -->
-        <div class="glass-card text-center p-4">
-            <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
-                <button type="submit" id="submitBtn" class="btn-cyan px-5 py-3 fs-5">
-                    <i class="bi bi-shield-lock-fill me-2"></i> Compute Diagnostic Prediction
-                </button>
-            </div>
+        <!-- Action Button -->
+        <div class="card-clean text-center p-4">
+            <button type="submit" id="submitBtn" class="btn-primary-clean px-5 py-3 fs-6">
+                <i class="bi bi-heart-pulse me-2"></i> Predict Result
+            </button>
             <div class="text-muted small mt-2">
-                <i class="bi bi-info-circle me-1"></i> Data is processed securely through memory; no patient data is logged or stored.
+                All 30 fields are required for the machine learning model to calculate its prediction.
             </div>
         </div>
+
     </form>
 </div>
 {% endblock %}
